@@ -1,0 +1,36 @@
+<div class="shell" dir="rtl">
+  <header class="shell__top">
+    <a routerLink="/track" class="shell__brand">
+      @if (branding.branding().logoUrl; as logo) {
+        <img [src]="logo" width="36" height="36" alt="" />
+      } @else {
+        <img src="icons/icon-192x192.png" width="36" height="36" alt="" />
+      }
+      <span>
+        <strong>{{ branding.branding().appName || 'قطع غيار' }}</strong>
+        <small>تتبع وإصلاح الأجهزة</small>
+      </span>
+    </a>
+    <nav class="shell__nav" aria-label="التنقل">
+      <a routerLink="/track" routerLinkActive="is-active">تتبع الطلب</a>
+      <a routerLink="/book" routerLinkActive="is-active">احجز إصلاحاً</a>
+    </nav>
+    <button
+      type="button"
+      class="shell__theme"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'وضع فاتح' : 'وضع داكن'"
+    >
+      {{ theme.theme() === 'dark' ? '☀' : '☾' }}
+    </button>
+  </header>
+
+  <main class="shell__main">
+    <router-outlet />
+  </main>
+
+  <nav class="shell__tabs" aria-label="تنقل التطبيق">
+    <a routerLink="/track" routerLinkActive="is-active">تتبع</a>
+    <a routerLink="/book" routerLinkActive="is-active">حجز</a>
+  </nav>
+</div>

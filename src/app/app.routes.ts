@@ -1,54 +1,28 @@
 import { Routes } from '@angular/router';
-import { employeeAuthGuard, employeeGuestGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    canActivate: [employeeGuestGuard],
-    loadComponent: () =>
-      import('./features/login/employee-login').then((m) => m.EmployeeLogin),
-  },
-  {
     path: '',
-    canActivate: [employeeAuthGuard],
     loadComponent: () =>
-      import('./layout/employee-shell').then((m) => m.EmployeeShell),
+      import('./layout/customer-shell').then((m) => m.CustomerShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'home' },
+      { path: '', pathMatch: 'full', redirectTo: 'track' },
       {
-        path: 'home',
+        path: 'track',
         loadComponent: () =>
-          import('./features/home/employee-home').then((m) => m.EmployeeHome),
+          import('./features/track/repair-track').then((m) => m.RepairTrackPage),
       },
       {
-        path: 'attendance',
+        path: 'track/:ticketNumber',
         loadComponent: () =>
-          import('./features/attendance/employee-attendance').then(
-            (m) => m.EmployeeAttendance,
-          ),
+          import('./features/track/repair-track').then((m) => m.RepairTrackPage),
       },
       {
-        path: 'vacations',
+        path: 'book',
         loadComponent: () =>
-          import('./features/vacations/employee-vacations').then(
-            (m) => m.EmployeeVacations,
-          ),
-      },
-      {
-        path: 'adjustments',
-        loadComponent: () =>
-          import('./features/adjustments/employee-adjustments').then(
-            (m) => m.EmployeeAdjustments,
-          ),
-      },
-      {
-        path: 'support',
-        loadComponent: () =>
-          import('./features/support/employee-support-chat').then(
-            (m) => m.EmployeeSupportChat,
-          ),
+          import('./features/book/repair-book').then((m) => m.RepairBookPage),
       },
     ],
   },
-  { path: '**', redirectTo: 'home' },
+  { path: '**', redirectTo: 'track' },
 ];

@@ -1,0 +1,132 @@
+.shell {
+  --shell-top-h: 4rem;
+  --shell-tabs-h: 4rem;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 50% at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+    var(--surface-muted, #f8fafc);
+  color: var(--ink, #0f172a);
+}
+
+.shell__top {
+  display: none;
+}
+
+.shell__main {
+  flex: 1;
+  width: min(40rem, 100%);
+  margin-inline: auto;
+  padding: 1rem;
+  padding-bottom: calc(var(--shell-tabs-h) + 1rem);
+}
+
+.shell__tabs {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  min-height: var(--shell-tabs-h);
+  padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+  border-top: 1px solid var(--border, #e2e8f0);
+  backdrop-filter: blur(12px);
+}
+
+.shell__tabs a {
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  color: var(--ink-muted, #64748b);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.shell__tabs a.is-active {
+  background: var(--accent-soft, #ccfbf1);
+  color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .shell {
+    --shell-tabs-h: 0px;
+  }
+
+  .shell__top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--shell-top-h);
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    background: color-mix(in srgb, var(--surface, #fff) 90%, transparent);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .shell__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .shell__brand img {
+    border-radius: 0.65rem;
+  }
+
+  .shell__brand strong {
+    display: block;
+    font-size: 1.05rem;
+  }
+
+  .shell__brand small {
+    color: var(--ink-muted, #64748b);
+    font-size: 0.75rem;
+  }
+
+  .shell__nav {
+    display: flex;
+    gap: 0.35rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .shell__nav a {
+    padding: 0.55rem 1rem;
+    border-radius: 0.65rem;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .shell__nav a.is-active {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .shell__theme {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    border-radius: 0.65rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    cursor: pointer;
+  }
+
+  .shell__tabs {
+    display: none;
+  }
+
+  .shell__main {
+    padding: 1.5rem;
+  }
+}

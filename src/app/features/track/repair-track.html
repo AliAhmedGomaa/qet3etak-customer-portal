@@ -1,0 +1,84 @@
+<section class="track" dir="rtl">
+  <header class="hero">
+    <p class="eyebrow">قطع غيار</p>
+    <h1>تتبع حالة الإصلاح</h1>
+    <p class="lede">أدخل رقم التذكرة أو امسح رمز QR لمتابعة جهازك لحظة بلحظة.</p>
+  </header>
+
+  <form class="search" (ngSubmit)="submit()">
+    <input
+      type="text"
+      name="ticket"
+      placeholder="RT-20260726-00001"
+      dir="ltr"
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      autocomplete="off"
+    />
+    <button type="submit" class="primary" [disabled]="!draft().trim() || loading()">
+      تتبع
+    </button>
+    <button type="button" class="ghost" (click)="scanQr()" [disabled]="scanning()">
+      {{ scanning() ? 'جارٍ المسح…' : 'مسح QR' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p class="muted">جارٍ التحميل…</p>
+  }
+
+  @if (ticket(); as t) {
+    <article class="result">
+      <div class="result__head">
+        <strong dir="ltr">{{ t.ticketNumber }}</strong>
+        <span>{{ t.shopName }}</span>
+      </div>
+      <p class="device">{{ t.brandName }} {{ t.deviceModel }} — {{ t.issueDescription }}</p>
+
+      <ol class="stepper" aria-label="مراحل الإصلاح">
+        @for (step of steps; track step.status; let i = $index) {
+          <li
+            [class.done]="i < activeStep()"
+            [class.current]="i === activeStep()"
+            [class.upcoming]="i > activeStep()"
+          >
+            <i></i>
+            <span>{{ step.label }}</span>
+          </li>
+        }
+      </ol>
+
+      @if (t.statusHistory.length) {
+        <ul class="timeline">
+          @for (ev of t.statusHistory; track $index) {
+            <li>
+              <time>{{ ev.at | date: 'medium' }}</time>
+              <strong>{{ ev.status }}</strong>
+              @if (ev.note) {
+                <span>{{ ev.note }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (isComplete()) {
+        <div class="receipt">
+          <h2>إيصال الإصلاح</h2>
+          @if (t.requiredPartTitle) {
+            <p>القطعة: {{ t.requiredPartTitle }}</p>
+          }
+          <p>أجور العمالة: {{ t.laborFee | currency: 'EGP':'symbol-narrow':'1.0-2' }}</p>
+          <p>تكلفة القطع: {{ t.partsCost | currency: 'EGP':'symbol-narrow':'1.0-2' }}</p>
+          <p class="total">الإجمالي: {{ t.totalCost | currency: 'EGP':'symbol-narrow':'1.0-2' }}</p>
+          @if (t.warrantyDays) {
+            <em class="warranty">ضمان {{ t.warrantyDays }} يوم</em>
+          }
+        </div>
+      }
+    </article>
+  }
+</section>

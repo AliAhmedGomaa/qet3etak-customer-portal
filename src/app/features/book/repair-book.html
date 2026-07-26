@@ -1,0 +1,144 @@
+<section class="book" dir="rtl">
+  <header class="hero">
+    <p class="eyebrow">قطع غيار</p>
+    <h1>احجز إصلاحاً</h1>
+    <p class="lede">قدّر التكلفة واختر مركز صيانة شريك — أو اطلب استلاماً من المنزل.</p>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <span [class.on]="step() >= n"></span>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
+
+  @if (step() === 1) {
+    <div class="panel">
+      <h2>الجهاز</h2>
+      <p class="hint">اختر الماركة ثم اكتب الموديل</p>
+      <div class="chips">
+        @for (b of brands(); track b.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.on]="brandId === b.id"
+            (click)="selectBrand(b)"
+          >
+            {{ b.name }}
+          </button>
+        }
+      </div>
+      <label>
+        الموديل
+        <input [(ngModel)]="deviceModel" name="model" placeholder="مثال: iPhone 13" />
+      </label>
+      <button type="button" class="primary" (click)="nextFromDevice()">التالي</button>
+    </div>
+  }
+
+  @if (step() === 2) {
+    <div class="panel">
+      <h2>نوع العطل</h2>
+      <div class="issues">
+        @for (issue of issues(); track issue.code) {
+          <button type="button" class="issue" (click)="selectIssue(issue)">
+            <strong>{{ issue.labelAr }}</strong>
+            <span
+              >{{ issue.costMin | currency: 'EGP':'symbol-narrow':'1.0-0' }} –
+              {{ issue.costMax | currency: 'EGP':'symbol-narrow':'1.0-0' }}</span
+            >
+          </button>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="step.set(1)">رجوع</button>
+    </div>
+  }
+
+  @if (step() === 3) {
+    <div class="panel">
+      <h2>التقدير والمراكز</h2>
+      <p class="range">
+        التكلفة المتوقعة:
+        <strong
+          >{{ estimateMin | currency: 'EGP':'symbol-narrow':'1.0-0' }} –
+          {{ estimateMax | currency: 'EGP':'symbol-narrow':'1.0-0' }}</strong
+        >
+      </p>
+      <label>
+        المدينة (للتصفية)
+        <input
+          [(ngModel)]="city"
+          name="city"
+          (change)="loadShops()"
+          placeholder="القاهرة"
+        />
+      </label>
+      <div class="shops">
+        @for (s of shops(); track s.id) {
+          <button
+            type="button"
+            class="shop"
+            [class.on]="preferredShopId === s.id"
+            (click)="preferredShopId = s.id"
+          >
+            <strong>{{ s.shopName }}</strong>
+            <span>{{ s.city }} {{ s.address }}</span>
+          </button>
+        } @empty {
+          <p class="hint">لا توجد مراكز مطابقة — يمكنك المتابعة بدون اختيار.</p>
+        }
+      </div>
+      <div class="row">
+        <button type="button" class="ghost" (click)="step.set(2)">رجوع</button>
+        <button type="button" class="primary" (click)="goContact()">التالي</button>
+      </div>
+    </div>
+  }
+
+  @if (step() === 4) {
+    <div class="panel">
+      <h2>بيانات التواصل</h2>
+      <label>
+        الاسم
+        <input [(ngModel)]="customerName" name="name" />
+      </label>
+      <label>
+        الهاتف
+        <input [(ngModel)]="customerPhone" name="phone" dir="ltr" />
+      </label>
+      <label>
+        العنوان
+        <input [(ngModel)]="address" name="address" />
+      </label>
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="homePickup" name="pickup" />
+        استلام من المنزل
+      </label>
+      <div class="row">
+        <button type="button" class="ghost" (click)="step.set(3)">رجوع</button>
+        <button type="button" class="primary" [disabled]="loading()" (click)="submit()">
+          {{ loading() ? 'جارٍ الإرسال…' : 'تأكيد الحجز' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (step() === 5) {
+    <div class="panel done">
+      <h2>تم استلام طلبك</h2>
+      @if (doneTicket()) {
+        <p>
+          رقم التذكرة:
+          <strong dir="ltr">{{ doneTicket() }}</strong>
+        </p>
+        <a class="primary link" [routerLink]="['/track', doneTicket()]">تتبع الآن</a>
+      } @else {
+        <p>سيتم التواصل معك قريباً لتأكيد الموعد.</p>
+        <a class="primary link" routerLink="/track">الذهاب للتتبع</a>
+      }
+    </div>
+  }
+</section>

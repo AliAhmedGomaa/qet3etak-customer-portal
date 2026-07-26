@@ -3,7 +3,7 @@ import { BrandingService } from '../branding/branding.service';
 
 export type ColorTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'qet3etak.employee.theme';
+const STORAGE_KEY = 'qet3etak.customer.theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {

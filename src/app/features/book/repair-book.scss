@@ -1,0 +1,175 @@
+.book {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.hero h1 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+  font-weight: 800;
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: 800;
+  color: var(--accent, #0d9488);
+}
+
+.lede {
+  margin: 0.4rem 0 0;
+  color: var(--ink-muted);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.progress span {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.progress span.on {
+  background: var(--accent, #0d9488);
+}
+
+.panel {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: 1.1rem;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.chips,
+.issues,
+.shops {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.chips {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}
+
+.chip,
+.issue,
+.shop {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.chip.on,
+.shop.on {
+  border-color: var(--accent);
+  background: var(--accent-soft, #ccfbf1);
+}
+
+.issue {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.issue span,
+.shop span {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+input[type='text'],
+input:not([type]),
+input[type='tel'] {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+
+.primary,
+.ghost,
+.link {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 1rem;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.primary,
+.link.primary {
+  border: 0;
+  background: var(--accent, #0d9488);
+  color: #fff;
+}
+
+.ghost {
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.range strong {
+  color: var(--ink);
+}
+
+.err {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+}
+
+.done {
+  text-align: center;
+}
