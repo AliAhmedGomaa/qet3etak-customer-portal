@@ -1,8 +1,10 @@
 <section class="book" dir="rtl">
   <header class="hero">
-    <p class="eyebrow">قطع غيار</p>
+    <p class="eyebrow">{{ branding.branding().appName || 'قطع غيار' }}</p>
     <h1>احجز إصلاحاً</h1>
-    <p class="lede">قدّر التكلفة واختر مركز صيانة شريك — أو اطلب استلاماً من المنزل.</p>
+    <p class="lede">
+      {{ branding.branding().tagline || 'قدّر التكلفة واحجز مركز صيانة.' }}
+    </p>
   </header>
 
   <div class="progress" aria-hidden="true">
@@ -74,15 +76,20 @@
           name="city"
           (change)="loadShops()"
           placeholder="القاهرة"
+          [disabled]="lockedShop()"
         />
       </label>
       <div class="shops">
+        @if (lockedShop()) {
+          <p class="hint">الحجز لهذا المركز فقط.</p>
+        }
         @for (s of shops(); track s.id) {
           <button
             type="button"
             class="shop"
             [class.on]="preferredShopId === s.id"
             (click)="preferredShopId = s.id"
+            [disabled]="lockedShop()"
           >
             <strong>{{ s.shopName }}</strong>
             <span>{{ s.city }} {{ s.address }}</span>

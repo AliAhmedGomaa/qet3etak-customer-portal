@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { BrandingService } from '../../core/branding/branding.service';
 import { RepairApiService } from '../../core/repair/repair-api.service';
 import {
   BrandItem,
@@ -24,6 +26,7 @@ import {
 })
 export class RepairBookPage implements OnInit {
   private readonly api = inject(RepairApiService);
+  protected readonly branding = inject(BrandingService);
 
   protected readonly step = signal(1);
   protected readonly brands = signal<BrandItem[]>([]);
@@ -32,6 +35,7 @@ export class RepairBookPage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly doneTicket = signal<string | null>(null);
+  protected readonly lockedShop = signal(false);
 
   protected brandId = '';
   protected brandName = '';
@@ -45,6 +49,24 @@ export class RepairBookPage implements OnInit {
   protected customerPhone = '';
   protected city = '';
   protected address = '';
+
+  constructor() {
+    effect(() => {
+      const shop = this.branding.shopContext();
+      if (!shop?.shopId) return;
+      this.preferredShopId = shop.shopId;
+      this.lockedShop.set(true);
+      this.shops.set([
+        {
+          id: shop.shopId,
+          shopName: shop.displayName || shop.shopName || shop.appName || '',
+          city: shop.city || '',
+          address: shop.address,
+          logoUrl: shop.logoUrl,
+        },
+      ]);
+    });
+  }
 
   ngOnInit(): void {
     this.api.brands().subscribe({
@@ -71,20 +93,25 @@ export class RepairBookPage implements OnInit {
 
   protected selectIssue(issue: RepairIssue): void {
     this.issueCode = issue.code;
-    this.api.estimate(issue.code, this.brandId || undefined, this.deviceModel).subscribe({
-      next: (est) => {
-        this.estimateMin = est.estimatedMin;
-        this.estimateMax = est.estimatedMax;
-        this.api.shops(this.city || undefined).subscribe({
-          next: (res) => this.shops.set(res.items ?? []),
-        });
-        this.step.set(3);
-      },
-      error: () => this.error.set('تعذر حساب التقدير'),
-    });
+    this.api
+      .estimate(issue.code, this.brandId || undefined, this.deviceModel)
+      .subscribe({
+        next: (est) => {
+          this.estimateMin = est.estimatedMin;
+          this.estimateMax = est.estimatedMax;
+          if (!this.lockedShop()) {
+            this.api.shops(this.city || undefined).subscribe({
+              next: (res) => this.shops.set(res.items ?? []),
+            });
+          }
+          this.step.set(3);
+        },
+        error: () => this.error.set('تعذر حساب التقدير'),
+      });
   }
 
   protected loadShops(): void {
+    if (this.lockedShop()) return;
     this.api.shops(this.city || undefined).subscribe({
       next: (res) => this.shops.set(res.items ?? []),
     });

@@ -48,6 +48,8 @@ export interface PartnerShop {
   city: string;
   address?: string;
   phoneHint?: string;
+  slug?: string;
+  logoUrl?: string;
 }
 
 export interface BrandItem {

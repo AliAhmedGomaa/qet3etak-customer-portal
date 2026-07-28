@@ -1,31 +1,61 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, of } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   DEFAULT_BRANDING,
   PlatformBranding,
 } from './branding.models';
 
-const CACHE_KEY = 'qet3etak.branding';
+const PLATFORM_CACHE = 'qet3etak.branding';
+const SHOP_KEY_CACHE = 'qet3etak.customer.shopKey';
+
+export interface ShopCustomerBranding extends PlatformBranding {
+  shopId: string;
+  shopName?: string;
+  city?: string;
+  address?: string;
+  slug?: string;
+  enabled?: boolean;
+  displayName?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class BrandingService {
   private readonly http = inject(HttpClient);
 
-  readonly branding = signal<PlatformBranding>(this.readCache() ?? DEFAULT_BRANDING);
+  readonly branding = signal<PlatformBranding>(
+    this.readPlatformCache() ?? DEFAULT_BRANDING,
+  );
+  readonly shopContext = signal<ShopCustomerBranding | null>(null);
+  readonly shopKey = signal<string | null>(this.readShopKey());
 
   init(): void {
+    this.captureShopKeyFromUrl();
     this.apply(this.branding());
-    this.http
-      .get<PlatformBranding>(`${environment.apiUrl}/branding`)
-      .pipe(catchError(() => of(null)))
-      .subscribe((data) => {
-        if (!data) return;
-        this.branding.set(data);
-        this.writeCache(data);
-        this.apply(data);
-      });
+
+    const key = this.shopKey();
+    if (key) {
+      this.loadShopBranding(key);
+      return;
+    }
+
+    this.loadPlatformBranding();
+  }
+
+  /** Persist shop key from `?shop=` and keep it for the session. */
+  captureShopKeyFromUrl(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = params.get('shop')?.trim();
+      if (fromQuery) {
+        this.shopKey.set(fromQuery);
+        localStorage.setItem(SHOP_KEY_CACHE, fromQuery);
+      }
+    } catch {
+      /* ignore */
+    }
   }
 
   reapply(): void {
@@ -45,10 +75,51 @@ export class BrandingService {
     root.style.setProperty('--brand', dark ? '#e2e8f0' : data.brandColor);
 
     const titleBase = data.appName?.trim() || DEFAULT_BRANDING.appName;
-    document.title = `بوابة الموظف · ${titleBase}`;
+    document.title = `${titleBase} · حجز وتتبع`;
 
     const icon = data.faviconUrl || data.logoUrl;
     if (icon) this.setFavicon(icon);
+  }
+
+  private loadPlatformBranding(): void {
+    this.http
+      .get<PlatformBranding>(`${environment.apiUrl}/branding`)
+      .pipe(catchError(() => of(null)))
+      .subscribe((data) => {
+        if (!data) return;
+        this.branding.set(data);
+        this.writePlatformCache(data);
+        this.apply(data);
+      });
+  }
+
+  private loadShopBranding(key: string): void {
+    this.http
+      .get<ShopCustomerBranding>(
+        `${environment.apiUrl}/c2b/shops/${encodeURIComponent(key)}/branding`,
+      )
+      .pipe(
+        tap((data) => {
+          this.shopContext.set(data);
+          const mapped: PlatformBranding = {
+            appName: data.displayName || data.appName || data.shopName || '',
+            tagline: data.tagline || 'تتبع وإصلاح الأجهزة',
+            accentColor: data.accentColor,
+            accentStrongColor: data.accentStrongColor,
+            brandColor: data.brandColor,
+            logoUrl: data.logoUrl || '',
+            faviconUrl: data.faviconUrl || data.logoUrl || '',
+          };
+          this.branding.set(mapped);
+          this.apply(mapped);
+        }),
+        catchError(() => {
+          this.shopContext.set(null);
+          this.loadPlatformBranding();
+          return of(null);
+        }),
+      )
+      .subscribe();
   }
 
   private setFavicon(url: string): void {
@@ -68,20 +139,28 @@ export class BrandingService {
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
   }
 
-  private readCache(): PlatformBranding | null {
+  private readPlatformCache(): PlatformBranding | null {
     try {
-      const raw = localStorage.getItem(CACHE_KEY);
+      const raw = localStorage.getItem(PLATFORM_CACHE);
       return raw ? (JSON.parse(raw) as PlatformBranding) : null;
     } catch {
       return null;
     }
   }
 
-  private writeCache(data: PlatformBranding): void {
+  private writePlatformCache(data: PlatformBranding): void {
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      localStorage.setItem(PLATFORM_CACHE, JSON.stringify(data));
     } catch {
       /* ignore */
+    }
+  }
+
+  private readShopKey(): string | null {
+    try {
+      return localStorage.getItem(SHOP_KEY_CACHE);
+    } catch {
+      return null;
     }
   }
 }
