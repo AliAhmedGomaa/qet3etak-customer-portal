@@ -22,6 +22,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/book/repair-book').then((m) => m.RepairBookPage),
       },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./features/products/shop-products').then(
+            (m) => m.ShopProductsPage,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: 'track' },
