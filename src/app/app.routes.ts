@@ -6,7 +6,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./layout/customer-shell').then((m) => m.CustomerShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'track' },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/home/customer-home').then((m) => m.CustomerHomePage),
+      },
       {
         path: 'track',
         loadComponent: () =>
@@ -31,5 +36,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'track' },
+  { path: '**', redirectTo: '' },
 ];

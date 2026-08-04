@@ -1,6 +1,6 @@
 <div class="shell" dir="rtl">
   <header class="shell__top">
-    <a routerLink="/track" class="shell__brand">
+    <a routerLink="/" class="shell__brand">
       @if (branding.branding().logoUrl; as logo) {
         <img [src]="logo" width="36" height="36" alt="" />
       } @else {
@@ -12,9 +12,10 @@
       </span>
     </a>
     <nav class="shell__nav" aria-label="التنقل">
-      <a routerLink="/track" routerLinkActive="is-active">تتبع الطلب</a>
-      <a routerLink="/book" routerLinkActive="is-active">احجز إصلاحاً</a>
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">الرئيسية</a>
       <a routerLink="/products" routerLinkActive="is-active">المنتجات</a>
+      <a routerLink="/book" routerLinkActive="is-active">احجز إصلاحاً</a>
+      <a routerLink="/track" routerLinkActive="is-active">تتبع الطلب</a>
     </nav>
     <button
       type="button"
@@ -31,8 +32,9 @@
   </main>
 
   <nav class="shell__tabs" aria-label="تنقل التطبيق">
-    <a routerLink="/track" routerLinkActive="is-active">تتبع</a>
-    <a routerLink="/book" routerLinkActive="is-active">حجز</a>
+    <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">رئيسية</a>
     <a routerLink="/products" routerLinkActive="is-active">منتجات</a>
+    <a routerLink="/book" routerLinkActive="is-active">حجز</a>
+    <a routerLink="/track" routerLinkActive="is-active">تتبع</a>
   </nav>
 </div>

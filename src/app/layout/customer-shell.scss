@@ -28,7 +28,7 @@
   bottom: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.35rem;
   min-height: var(--shell-tabs-h);
   padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom));
@@ -44,7 +44,7 @@
   text-decoration: none;
   color: var(--ink-muted, #64748b);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .shell__tabs a.is-active {

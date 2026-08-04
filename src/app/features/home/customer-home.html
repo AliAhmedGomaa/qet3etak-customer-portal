@@ -1,0 +1,88 @@
+<section class="home" dir="rtl">
+  <header class="splash">
+    <div class="splash__brand">
+      @if (branding.branding().logoUrl; as logo) {
+        <img [src]="logo" width="56" height="56" alt="" />
+      } @else {
+        <img src="icons/icon-192x192.png" width="56" height="56" alt="" />
+      }
+      <div>
+        <h1>{{ branding.branding().appName || 'قطع غيار' }}</h1>
+        <p>{{ branding.branding().tagline || 'قطع غيار وإصلاح أجهزة الموبايل' }}</p>
+      </div>
+    </div>
+
+    @if (shopMeta(); as meta) {
+      <p class="splash__meta">{{ meta }}</p>
+    }
+
+    <div class="splash__cta">
+      <a routerLink="/book" class="btn btn--primary">احجز إصلاحاً</a>
+      <a routerLink="/track" class="btn btn--ghost">تتبع طلبك</a>
+    </div>
+  </header>
+
+  <section class="block" aria-labelledby="products-heading">
+    <header class="block__head">
+      <h2 id="products-heading">المنتجات</h2>
+      @if (items().length > 8) {
+        <a routerLink="/products">عرض الكل</a>
+      }
+    </header>
+
+    @if (!hasShop()) {
+      <div class="empty">
+        <p>افتح رابط المحل الخاص بك لعرض منتجاته وحجز خدمة الإصلاح.</p>
+        <a routerLink="/book" class="btn btn--primary">احجز إصلاحاً</a>
+      </div>
+    } @else if (loading()) {
+      <p class="muted">جارٍ التحميل…</p>
+    } @else if (error()) {
+      <p class="err">{{ error() }}</p>
+    } @else if (!items().length) {
+      <div class="empty">
+        <p>لا توجد منتجات معروضة حالياً. يمكنك حجز إصلاح جهازك مباشرة.</p>
+        <a routerLink="/book" class="btn btn--primary">احجز إصلاحاً</a>
+      </div>
+    } @else {
+      <div class="grid">
+        @for (item of previewItems(); track item.id) {
+          <article class="product">
+            <div class="product__media">
+              @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.title" />
+              } @else {
+                <span>{{ item.title.slice(0, 1) }}</span>
+              }
+            </div>
+            <div class="product__body">
+              <h3>{{ item.title }}</h3>
+              @if (item.description) {
+                <p>{{ item.description }}</p>
+              }
+              <strong>{{ item.price | currency: 'EGP':'symbol-narrow':'1.0-0' }}</strong>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="services" aria-labelledby="services-heading">
+    <h2 id="services-heading">خدماتنا</h2>
+    <div class="services__row">
+      <a routerLink="/book" class="service">
+        <strong>حجز الإصلاح</strong>
+        <span>سجّل جهازك واحجز موعد الصيانة</span>
+      </a>
+      <a routerLink="/track" class="service">
+        <strong>تتبع الحالة</strong>
+        <span>تابع طلبك برقم التذكرة أو رمز QR</span>
+      </a>
+      <a routerLink="/products" class="service">
+        <strong>قطع الغيار</strong>
+        <span>تصفح المنتجات المتاحة من المحل</span>
+      </a>
+    </div>
+  </section>
+</section>
